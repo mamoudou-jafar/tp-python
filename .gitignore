@@ -1,0 +1,18 @@
+# Fichiers generes par Python
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Environnement virtuel
+.venv
+
+# Caches des outils
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+
+# Secrets
+.env
