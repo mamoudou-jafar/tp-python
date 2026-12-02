@@ -10,6 +10,6 @@ print("Module :", nom_module)
 print("Moyenne :", round(moyenne,2))
 
 if moyenne >= 10:
-    print("Module valide")
+    print("Module valide")  
 else:
-    print("Module nom valide")
+    print("Module non valide")
