@@ -22,7 +22,9 @@ while True:
     total = total + montant
     nb_articles = nb_articles + 1
     print(f"{nom:<15}{quantite:>5}{prix:>10}{montant:>12}")
-
+if nb_articles == 0:
+    print("Aucun article saisie.")
+    raise SystemExit
 # Remise
 if total >= SEUIL_1:
     remise = total * TAUX_1 // 100
