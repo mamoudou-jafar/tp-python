@@ -1,0 +1,19 @@
+version = 1
+revision = 5
+requires-python = ">=3.14"
+
+[manifest]
+members = [
+    "tp-python",
+    "tp04-caisse-fonctions",
+]
+
+[[package]]
+name = "tp-python"
+version = "0.1.0"
+source = { editable = "." }
+
+[[package]]
+name = "tp04-caisse-fonctions"
+version = "0.1.0"
+source = { editable = "tp04_caisse_fonctions" }
