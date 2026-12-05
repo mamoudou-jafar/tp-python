@@ -7,6 +7,7 @@ members = [
     "scolarite",
     "tp-python",
     "tp04-caisse-fonctions",
+    "tp06-ventes",
 ]
 
 [[package]]
@@ -23,3 +24,8 @@ source = { editable = "." }
 name = "tp04-caisse-fonctions"
 version = "0.1.0"
 source = { editable = "tp04_caisse_fonctions" }
+
+[[package]]
+name = "tp06-ventes"
+version = "0.1.0"
+source = { editable = "tp06_ventes" }

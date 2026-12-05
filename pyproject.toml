@@ -20,4 +20,5 @@ build-backend = "uv_build"
 members = [
     "tp04_caisse_fonctions",
     "scolarite",
+    "tp06_ventes",
 ]
