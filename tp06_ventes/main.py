@@ -1,120 +1,132 @@
-"""Travail pratique noté TP06 : analyse des ventes de la boutique."""
+"""Application de scolarité de l'UIN - étape 4 : découpage en fonctions."""
 
-VENTES: list[tuple[str, str, str, int, int]] = [
-    ("lundi", "Oumarou", "riz", 5, 600),
-    ("lundi", "Mariama", "sucre", 2, 850),
-    ("mardi", "Oumarou", "huile", 1, 1500),
-    ("mardi", "Farida", "riz", 10, 600),
-    ("mercredi", "Mariama", "riz", 3, 600),
-    ("mercredi", "Oumarou", "sucre", 4, 850),
-    ("jeudi", "Hamza", "lait", 6, 500),
-    ("jeudi", "Farida", "huile", 2, 1500),
-    ("vendredi", "Oumarou", "lait", 2, 500),
-    ("vendredi", "Mariama", "huile", 1, 1500),
-]
-
-type Vente = tuple[str, str, str, int, int]
+UNIVERSITE = "Université Islamique du Niger"
+ANNEE = "2026-2027"
+POIDS_CC = 0.2
+POIDS_PROJET = 0.2
+POIDS_EXAMEN = 0.6
+NOTE_MIN = 0
+NOTE_MAX = 20
+SEUIL_VALIDATION = 10
+SEUIL_RATTRAPAGE = 7
+LARGEUR = 44
 
 
-def creer_ventes() -> list[Vente]:
-    """Renvoie la liste des ventes enregistrées de la semaine."""
-    return list(VENTES)
+def calculer_moyenne(note_cc: float, note_projet: float, note_examen: float) -> float:
+    """Renvoie la moyenne pondérée d'un module."""
+    return note_cc * POIDS_CC + note_projet * POIDS_PROJET + note_examen * POIDS_EXAMEN
 
 
-def chiffre_par_article(ventes: list[Vente]) -> dict[str, int]:
-    """Renvoie le montant total vendu pour chaque article."""
-    totaux: dict[str, int] = {}
-    for _, _, article, quantite, prix_unitaire in ventes:
-        totaux[article] = totaux.get(article, 0) + quantite * prix_unitaire
-    return totaux
+def determiner_mention(moyenne: float) -> str:
+    """Renvoie la mention correspondant à une moyenne sur 20."""
+    if moyenne >= 18:
+        return "Excellent"
+    if moyenne >= 16:
+        return "Très bien"
+    if moyenne >= 14:
+        return "Bien"
+    if moyenne >= 12:
+        return "Assez bien"
+    if moyenne >= 10:
+        return "Passable"
+    return "Insuffisant"
 
 
-def chiffre_par_client(ventes: list[Vente]) -> dict[str, int]:
-    """Renvoie le montant total dépensé par chaque client."""
-    depenses: dict[str, int] = {}
-    for _, client, _, quantite, prix_unitaire in ventes:
-        depenses[client] = depenses.get(client, 0) + quantite * prix_unitaire
-    return depenses
+def determiner_decision(moyenne: float) -> str:
+    """Renvoie la décision du jury : Validé, Rattrapage ou Ajourné."""
+    if moyenne >= SEUIL_VALIDATION:
+        return "Validé"
+    if moyenne >= SEUIL_RATTRAPAGE:
+        return "Rattrapage"
+    return "Ajourné"
 
 
-def articles_par_client(ventes: list[Vente]) -> dict[str, list[str]]:
-    """Renvoie, pour chaque client, la liste sans doublon et triée des articles achetés."""
-    par_client: dict[str, set[str]] = {}
-    for _, client, article, _, _ in ventes:
-        if client not in par_client:
-            par_client[client] = set()
-        par_client[client].add(article)
-    return {client: sorted(articles) for client, articles in par_client.items()}
+def saisir_note(libelle: str) -> float:
+    """Demande une note comprise entre NOTE_MIN et NOTE_MAX et la renvoie."""
+    while True:
+        note = float(input(f"{libelle} : "))
+        if NOTE_MIN <= note <= NOTE_MAX:
+            return note
+        print(f"La note doit être comprise entre {NOTE_MIN} et {NOTE_MAX}.")
 
 
-def clients_du_jour(ventes: list[Vente], jour: str) -> set[str]:
-    """Renvoie l'ensemble des clients venus un jour donné."""
-    return {client for jour_vente, client, _, _, _ in ventes if jour_vente == jour}
+def afficher_entete() -> None:
+    """Affiche le bandeau d'accueil de l'application."""
+    print("=" * LARGEUR)
+    print("Gestion des inscriptions et des résultats")
+    print(UNIVERSITE)
+    print(f"Année universitaire {ANNEE}")
+    print("=" * LARGEUR)
 
 
-def clients_fideles(ventes: list[Vente], jours: list[str]) -> set[str]:
-    """Renvoie l'ensemble des clients venus chacun des jours de la liste."""
-    if not jours:
-        return set()
-    fideles = clients_du_jour(ventes, jours[0])
-    for jour in jours[1:]:
-        fideles = fideles & clients_du_jour(ventes, jour)
-    return fideles
+def afficher_releve(
+    nom: str,
+    matricule: str,
+    module: str,
+    note_cc: float,
+    note_projet: float,
+    note_examen: float,
+) -> None:
+    """Affiche le relevé d'un étudiant pour un module."""
+    moyenne = calculer_moyenne(note_cc, note_projet, note_examen)
+    print()
+    print("-" * LARGEUR)
+    print(f"Étudiant  : {nom}")
+    print(f"Matricule : {matricule}")
+    print(f"Module    : {module}")
+    print("-" * LARGEUR)
+    print(f"{'Contrôle continu':<20}{POIDS_CC:>6.0%}{note_cc:>10.2f}")
+    print(f"{'Projet':<20}{POIDS_PROJET:>6.0%}{note_projet:>10.2f}")
+    print(f"{'Examen final':<20}{POIDS_EXAMEN:>6.0%}{note_examen:>10.2f}")
+    print("-" * LARGEUR)
+    print(f"{'Moyenne du module':<26}{moyenne:>10.2f} / 20")
+    print(f"{'Mention':<26}{determiner_mention(moyenne):>10}")
+    print(f"{'Décision':<26}{determiner_decision(moyenne):>10}")
+    print("=" * LARGEUR)
 
 
-def ventes_superieures_3000(ventes: list[Vente]) -> list[Vente]:
-    """Renvoie la liste des ventes dont le montant dépasse 3 000 FCFA."""
-    return [
-        vente
-        for vente in ventes
-        if vente[3] * vente[4] > 3000
-    ]
+def afficher_bareme() -> None:
+    """Affiche le barème des mentions."""
+    print()
+    print("Barème des mentions")
+    print("  18 et plus  : Excellent")
+    print("  de 16 à 18  : Très bien")
+    print("  de 14 à 16  : Bien")
+    print("  de 12 à 14  : Assez bien")
+    print("  de 10 à 12  : Passable")
+    print("  moins de 10 : Insuffisant")
 
 
-def articles_vendus(ventes: list[Vente]) -> set[str]:
-    """Renvoie l'ensemble des articles vendus."""
-    return {article for _, _, article, _, _ in ventes}
-
-
-def prix_par_article(ventes: list[Vente]) -> dict[str, int]:
-    """Renvoie le dictionnaire associant à chaque article son prix unitaire."""
-    return {article: prix_unitaire for _, _, article, _, prix_unitaire in ventes}
-
-
-def meilleur_client(ventes: list[Vente]) -> str:
-    """Renvoie le nom du client qui a le plus dépensé."""
-    depenses = chiffre_par_client(ventes)
-    return max(depenses, key=lambda client: depenses[client])
+def traiter_etudiant() -> None:
+    """Saisit l'identité et les notes d'un étudiant, puis affiche son relevé."""
+    nom = input("Nom et prénom de l'étudiant : ").strip().title()
+    matricule = input("Matricule : ").strip().upper()
+    module = input("Module : ").strip()
+    note_cc = saisir_note("Note de contrôle continu")
+    note_projet = saisir_note("Note de projet")
+    note_examen = saisir_note("Note d'examen")
+    afficher_releve(nom, matricule, module, note_cc, note_projet, note_examen)
 
 
 def main() -> None:
-    """Affiche les résultats d'analyse des ventes de la semaine."""
-    ventes = creer_ventes()
-
-    ca_articles = chiffre_par_article(ventes)
-    classement_articles = sorted(
-        ca_articles.items(), key=lambda couple: couple[1], reverse=True
-    )
-    print("Chiffre d'affaires par article (du plus élevé au plus faible) :")
-    for article, montant in classement_articles:
-        print(f"  {article:<10} : {montant} FCFA")
-
-    meilleur = meilleur_client(ventes)
-    montant_meilleur = chiffre_par_client(ventes)[meilleur]
-    print()
-    print(f"Meilleur client : {meilleur} ({montant_meilleur} FCFA)")
-
-    print()
-    print("Articles achetés par client :")
-    for client, articles in articles_par_client(ventes).items():
-        print(f"  {client:<10} : {', '.join(articles)}")
-
-    fideles_lun_mar_mer = sorted(
-        clients_fideles(ventes, ["lundi", "mardi", "mercredi"])
-    )
-    print()
-    print("Clients venus lundi, mardi et mercredi :")
-    print(f"  {', '.join(fideles_lun_mar_mer)}")
+    """Affiche le menu et exécute les choix de l'utilisateur."""
+    afficher_entete()
+    while True:
+        print()
+        print("1. Saisir les notes d'un étudiant")
+        print("2. Afficher le barème des mentions")
+        print("0. Quitter")
+        choix = input("Votre choix : ").strip()
+        match choix:
+            case "1":
+                traiter_etudiant()
+            case "2":
+                afficher_bareme()
+            case "0":
+                print("Fin du programme. Jazakoumoullahou Khayran !")
+                break
+            case _:
+                print("Choix invalide : tapez 1, 2 ou 0.")
 
 
 if __name__ == "__main__":
