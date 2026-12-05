@@ -4,9 +4,15 @@ requires-python = ">=3.14"
 
 [manifest]
 members = [
+    "scolarite",
     "tp-python",
     "tp04-caisse-fonctions",
 ]
+
+[[package]]
+name = "scolarite"
+version = "0.1.0"
+source = { editable = "scolarite" }
 
 [[package]]
 name = "tp-python"
